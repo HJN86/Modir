@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پنل مدیریت | SQUID YALDA</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #07050a; --card: #130b16; --border: rgba(237, 27, 118, 0.3);
+            --pink: #ed1b76; --teal: #00a896; --gold: #f5b942; --muted: #b89ea9;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg); color: #fff5f8;
+            font-family: 'Vazirmatn', system-ui, Tahoma, sans-serif;
+            min-height: 100vh; padding: 18px;
+        }
+        #login-gate {
+            max-width: 380px; margin: 12vh auto; background: var(--card);
+            border: 1px solid var(--border); border-radius: 22px; padding: 28px 22px; text-align: center;
+        }
+        #login-gate h1 { color: var(--gold); font-size: 1.4rem; margin-bottom: 6px; }
+        #login-gate p { color: var(--muted); font-size: 0.85rem; margin-bottom: 18px; }
+        input {
+            width: 100%; padding: 12px 14px; border-radius: 12px;
+            background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.16);
+            color: #fff; font-family: inherit; font-size: 0.95rem; outline: none;
+        }
+        input:focus { border-color: var(--pink); }
+        .btn { padding: 11px 18px; border-radius: 12px; border: none; font-family: inherit; font-weight: bold; cursor: pointer; font-size: 0.9rem; }
+        .btn-pink { background: var(--pink); color: #fff; width: 100%; margin-top: 12px; }
+        .btn-sm { padding: 7px 12px; font-size: 0.8rem; background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.15); }
+        .btn-teal { background: rgba(0,168,150,0.22); border: 1px solid var(--teal); color: #9cf5eb; }
+
+        #dashboard { display: none; max-width: 1000px; margin: 0 auto; }
+        .dash-header {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+            background: var(--card); border: 1px solid var(--border); padding: 16px 20px; border-radius: 18px; margin-bottom: 16px;
+        }
+        .dash-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+        .stat-card { background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 14px 16px; }
+        .stat-card small { display: block; color: var(--muted); font-size: 0.78rem; margin-bottom: 4px; }
+        .stat-card strong { font-size: 1.55rem; }
+
+        .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+        .toolbar input { flex: 1; min-width: 200px; }
+        .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+        .pill {
+            padding: 7px 12px; border-radius: 20px; font-size: 0.8rem; cursor: pointer;
+            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #ddd; font-family: inherit;
+        }
+        .pill.active { background: var(--pink); border-color: var(--pink); color: #fff; font-weight: bold; }
+
+        .players-list { display: flex; flex-direction: column; gap: 12px; }
+        .player-row { background: var(--card); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 16px; }
+        .p-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .p-name { font-size: 1.05rem; font-weight: bold; }
+        .fp-box {
+            background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px; padding: 8px 12px; margin-bottom: 12px;
+            font-size: 0.78rem; color: #d4c5cb; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+        }
+        .fp-code { font-family: monospace; color: #8dece0; direction: ltr; word-break: break-all; }
+
+        .days-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        @media (max-width: 600px) { .days-row { grid-template-columns: repeat(2, 1fr); } }
+        .day-pill {
+            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px; padding: 8px; text-align: center; font-size: 0.78rem;
+        }
+        .day-pill strong { display: block; color: var(--muted); font-size: 0.72rem; margin-bottom: 3px; }
+        .st-won { color: #00f59b; font-weight: bold; }
+        .st-lost { color: #ff5c8a; font-weight: bold; }
+        .st-none { color: var(--gold); }
+        .st-started { color: #56cfe1; }
+
+        .badge { padding: 4px 10px; border-radius: 12px; font-size: 0.76rem; font-weight: bold; }
+        .b-key { background: rgba(245,185,66,0.18); color: var(--gold); border: 1px solid var(--gold); }
+        .b-champ { background: rgba(0,245,155,0.2); color: #00f59b; border: 1px solid #00f59b; }
+        .b-lost { background: rgba(237,27,118,0.15); color: #ff6b98; border: 1px solid var(--pink); }
+        .b-wait { background: rgba(0,168,150,0.15); color: #7efce8; border: 1px solid var(--teal); }
+    </style>
+</head>
+<body>
+
+    <div id="login-gate">
+        <div style="font-size:2.8rem; margin-bottom:8px;">🔐</div>
+        <h1>پنل مدیریت SQUID YALDA</h1>
+        <p>برای مشاهده وضعیت بازیکنان رمز عبور را وارد کنید</p>
+        <form onsubmit="adminLogin(event)">
+            <input type="password" id="admin-pass" placeholder="رمز عبور..." required>
+            <div id="login-err" style="color:#ff6b8b; font-size:0.82rem; margin-top:8px; min-height:18px;"></div>
+            <button type="submit" class="btn btn-pink" id="login-btn">ورود به پنل</button>
+        </form>
+    </div>
+
+    <div id="dashboard">
+        <div class="dash-header">
+            <div>
+                <h2 style="color:var(--gold); font-size:1.2rem;">📊 وضعیت بازیکنان (<span id="active-day-label">—</span>)</h2>
+                <small id="last-sync" style="color:var(--muted); font-size:0.78rem;">—</small>
+            </div>
+            <div class="dash-actions">
+                <button class="btn btn-sm btn-teal" onclick="loadDashboard()">🔄 بروزرسانی</button>
+                <button class="btn btn-sm" onclick="exportCSV()">📥 اکسل (CSV)</button>
+                <button class="btn btn-sm" style="color:#ff7b9c;" onclick="logoutAdmin()">خروج</button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card"><small>کل شرکت‌کنندگان</small><strong id="st-total">0</strong></div>
+            <div class="stat-card"><small>برندگان (کلید فینال 🔑)</small><strong id="st-keys" style="color:var(--gold);">0</strong></div>
+            <div class="stat-card"><small>باخته‌های امروز ❌</small><strong id="st-lost-today" style="color:var(--pink);">0</strong></div>
+            <div class="stat-card"><small>امروز هنوز بازی نکرده‌اند ⏳</small><strong id="st-not-played" style="color:#7efce8;">0</strong></div>
+        </div>
+
+        <div class="toolbar">
+            <input type="text" id="search-input" placeholder="🔍 جستجوی نام، شماره یا کد مرورگر..." oninput="renderPlayers()">
+            <div class="filter-pills">
+                <button class="pill active" onclick="setFilter(this, 'all')">همه</button>
+                <button class="pill" onclick="setFilter(this, 'key')">🔑 برنده (کلید دارند)</button>
+                <button class="pill" onclick="setFilter(this, 'lost_today')">❌ باخته‌های امروز</button>
+                <button class="pill" onclick="setFilter(this, 'not_played')">⏳ امروز بازی نکرده‌اند</button>
+            </div>
+        </div>
+
+        <div class="players-list" id="players-list"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // ========= تنظیمات پروژه Supabase خودتان را اینجا بگذارید =========
+        const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+        const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+        // ================================================================
+
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        let allPlayers = [], activeDay = 0, currentFilter = 'all';
+
+        function getPass() { return sessionStorage.getItem('sy_admin_pass') || ''; }
+        function fmtDate(iso) {
+            if (!iso) return '—';
+            try {
+                return new Intl.DateTimeFormat('fa-IR', {
+                    timeZone: 'Asia/Tehran', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+                }).format(new Date(iso));
+            } catch(e) { return iso; }
+        }
+
+        window.adminLogin = async (e) => {
+            e.preventDefault();
+            const pass = document.getElementById('admin-pass').value;
+            const btn = document.getElementById('login-btn');
+            const err = document.getElementById('login-err');
+            err.textContent = ''; btn.disabled = true; btn.textContent = 'در حال بررسی...';
+
+            const { data, error } = await sb.rpc('admin_get_dashboard', { p_password: pass });
+            btn.disabled = false; btn.textContent = 'ورود به پنل';
+            if (error || !data || !data.ok) {
+                err.textContent = (data && data.error) ? data.error : 'خطا در اتصال به سرور';
+                return;
+            }
+            sessionStorage.setItem('sy_admin_pass', pass);
+            showDashboard(data);
+        };
+
+        async function loadDashboard() {
+            const pass = getPass();
+            if (!pass) return;
+            const { data } = await sb.rpc('admin_get_dashboard', { p_password: pass });
+            if (data && data.ok) showDashboard(data);
+            else logoutAdmin();
+        }
+
+        function hasNotPlayedToday(p) {
+            if (activeDay <= 0) return false;
+            if (activeDay < 4) return !p.has_final_key && p[`day${activeDay}_status`] === 'none';
+            return p.has_final_key && p.day4_status === 'none';
+        }
+
+        function hasLostToday(p) {
+            if (activeDay <= 0) return false;
+            return p[`day${activeDay}_status`] === 'lost';
+        }
+
+        function showDashboard(data) {
+            document.getElementById('login-gate').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            allPlayers = data.players || [];
+            activeDay = data.active_day || 0;
+
+            document.getElementById('active-day-label').textContent = activeDay > 0 ? (activeDay === 4 ? 'فینال شب یلدا' : `روز ${activeDay}`) : 'خارج از ساعت بازی';
+            document.getElementById('last-sync').textContent = `آخرین بروزرسانی: ${fmtDate(data.server_now)}`;
+
+            document.getElementById('st-total').textContent = allPlayers.length;
+            document.getElementById('st-keys').textContent = allPlayers.filter(p => p.has_final_key).length;
+            document.getElementById('st-lost-today').textContent = allPlayers.filter(hasLostToday).length;
+            document.getElementById('st-not-played').textContent = allPlayers.filter(hasNotPlayedToday).length;
+            renderPlayers();
+        }
+
+        window.setFilter = (el, f) => {
+            document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+            currentFilter = f;
+            renderPlayers();
+        };
+
+        function stText(st) {
+            if (st === 'won') return '<span class="st-won">برنده ✅</span>';
+            if (st === 'lost') return '<span class="st-lost">باخته ❌</span>';
+            if (st === 'started') return '<span class="st-started">وارد شده ⏳</span>';
+            return '<span class="st-none">بازی نکرده</span>';
+        }
+
+        function renderPlayers() {
+            const q = document.getElementById('search-input').value.trim().toLowerCase();
+            const filtered = allPlayers.filter(p => {
+                const match = p.username.toLowerCase().includes(q)
+                    || String(p.player_number).includes(q)
+                    || (p.fingerprint && p.fingerprint.toLowerCase().includes(q))
+                    || (p.browser_info && p.browser_info.toLowerCase().includes(q));
+                if (!match) return false;
+                if (currentFilter === 'key') return p.has_final_key;
+                if (currentFilter === 'lost_today') return hasLostToday(p);
+                if (currentFilter === 'not_played') return hasNotPlayedToday(p);
+                return true;
+            });
+
+            const listEl = document.getElementById('players-list');
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<div style="text-align:center;color:var(--muted);padding:30px;">موردی یافت نشد.</div>';
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(p => {
+                let badge = '<span class="badge b-wait">ثبت‌نام شده</span>';
+                if (p.won_final) badge = '<span class="badge b-champ">👑 قهرمان فینال</span>';
+                else if (p.has_final_key) badge = '<span class="badge b-key">🔑 دارنده کلید</span>';
+                else if (hasLostToday(p)) badge = '<span class="badge b-lost">❌ باخته امروز</span>';
+                else if (hasNotPlayedToday(p)) badge = '<span class="badge b-wait">⏳ امروز بازی نکرده</span>';
+
+                return `
+                    <div class="player-row">
+                        <div class="p-top">
+                            <div>
+                                <div class="p-name">${p.username} <span style="color:var(--teal);font-size:0.85rem;">(#${String(p.player_number).padStart(3,'0')})</span></div>
+                                <small style="color:var(--muted);">ثبت‌نام: ${fmtDate(p.created_at)}</small>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                ${badge}
+                                <button class="btn btn-sm" onclick="delPlayer('${p.id}','${p.username}')">🗑️</button>
+                            </div>
+                        </div>
+
+                        <div class="fp-box">
+                            <span>🖥️ مرورگر: <strong>${p.browser_info || 'ثبت نشده'}</strong></span>
+                            <span>Fingerprint: <span class="fp-code">${p.fingerprint}</span></span>
+                        </div>
+
+                        <div class="days-row">
+                            <div class="day-pill"><strong>روز ۱</strong>${stText(p.day1_status)}</div>
+                            <div class="day-pill"><strong>روز ۲</strong>${stText(p.day2_status)}</div>
+                            <div class="day-pill"><strong>روز ۳</strong>${stText(p.day3_status)}</div>
+                            <div class="day-pill"><strong>فینال یلدا</strong>${stText(p.day4_status)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.delPlayer = async (id, name) => {
+            if (!confirm(`بازیکن «${name}» حذف شود؟`)) return;
+            await sb.rpc('admin_manage_player', { p_password: getPass(), p_action: 'delete', p_player_id: id });
+            loadDashboard();
+        };
+
+        window.exportCSV = () => {
+            let csv = '\uFEFFنام,شماره,کلید فینال,قهرمان,روز۱,روز۲,روز۳,فینال,مرورگر,Fingerprint,تاریخ\n';
+            allPlayers.forEach(p => {
+                csv += `"${p.username}",${p.player_number},${p.has_final_key?'بله':'خیر'},${p.won_final?'بله':'خیر'},${p.day1_status},${p.day2_status},${p.day3_status},${p.day4_status},"${p.browser_info||''}","${p.fingerprint}","${fmtDate(p.created_at)}"\n`;
+            });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+            a.download = 'squid-yalda-players.csv';
+            a.click();
+        };
+
+        window.logoutAdmin = () => { sessionStorage.removeItem('sy_admin_pass'); location.reload(); };
+        if (getPass()) loadDashboard();
+    </script>
+</body>
+</html>
