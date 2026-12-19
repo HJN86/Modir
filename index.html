@@ -55,6 +55,7 @@
 
         .players-list { display: flex; flex-direction: column; gap: 12px; }
         .player-row { background: var(--card); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 16px; }
+        .player-row.row-warn { border-color: rgba(245, 185, 66, 0.55); box-shadow: inset 0 0 18px rgba(245, 185, 66, 0.06); }
         .p-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
         .p-name { font-size: 1.05rem; font-weight: bold; }
         .fp-box {
@@ -63,6 +64,7 @@
             font-size: 0.78rem; color: #d4c5cb; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
         }
         .fp-code { font-family: monospace; color: #8dece0; direction: ltr; word-break: break-all; }
+        .ip-code { font-family: monospace; color: var(--gold); direction: ltr; }
 
         .days-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
         @media (max-width: 600px) { .days-row { grid-template-columns: repeat(2, 1fr); } }
@@ -81,6 +83,7 @@
         .b-champ { background: rgba(0,245,155,0.2); color: #00f59b; border: 1px solid #00f59b; }
         .b-lost { background: rgba(237,27,118,0.15); color: #ff6b98; border: 1px solid var(--pink); }
         .b-wait { background: rgba(0,168,150,0.15); color: #7efce8; border: 1px solid var(--teal); }
+        .b-warn { background: rgba(245,185,66,0.16); color: #ffd470; border: 1px solid rgba(245,185,66,0.6); }
     </style>
 </head>
 <body>
@@ -117,12 +120,13 @@
         </div>
 
         <div class="toolbar">
-            <input type="text" id="search-input" placeholder="🔍 جستجوی نام، شماره یا کد مرورگر..." oninput="renderPlayers()">
+            <input type="text" id="search-input" placeholder="🔍 جستجوی نام، شماره، IP، مرورگر یا Fingerprint..." oninput="renderPlayers()">
             <div class="filter-pills">
                 <button class="pill active" onclick="setFilter(this, 'all')">همه</button>
                 <button class="pill" onclick="setFilter(this, 'key')">🔑 برنده (کلید دارند)</button>
                 <button class="pill" onclick="setFilter(this, 'lost_today')">❌ باخته‌های امروز</button>
                 <button class="pill" onclick="setFilter(this, 'not_played')">⏳ امروز بازی نکرده‌اند</button>
+                <button class="pill" onclick="setFilter(this, 'shared')">⚠️ IP یا اثرانگشت مشترک</button>
             </div>
         </div>
 
@@ -140,6 +144,11 @@
         let allPlayers = [], activeDay = 0, currentFilter = 'all';
 
         function getPass() { return sessionStorage.getItem('sy_admin_pass') || ''; }
+        function esc(str) {
+            return String(str ?? '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
         function fmtDate(iso) {
             if (!iso) return '—';
             try {
@@ -217,15 +226,27 @@
 
         function renderPlayers() {
             const q = document.getElementById('search-input').value.trim().toLowerCase();
+
+            // شمارش IP و اثرانگشت‌های مشترک برای شناسایی سریع موارد مشکوک
+            const fpCounts = {}, ipCounts = {};
+            allPlayers.forEach(p => {
+                if (p.fingerprint) fpCounts[p.fingerprint] = (fpCounts[p.fingerprint] || 0) + 1;
+                if (p.ip_address) ipCounts[p.ip_address] = (ipCounts[p.ip_address] || 0) + 1;
+            });
+
+            const isShared = (p) => (p.fingerprint && fpCounts[p.fingerprint] > 1) || (p.ip_address && ipCounts[p.ip_address] > 1);
+
             const filtered = allPlayers.filter(p => {
                 const match = p.username.toLowerCase().includes(q)
                     || String(p.player_number).includes(q)
+                    || (p.ip_address && p.ip_address.toLowerCase().includes(q))
                     || (p.fingerprint && p.fingerprint.toLowerCase().includes(q))
                     || (p.browser_info && p.browser_info.toLowerCase().includes(q));
                 if (!match) return false;
                 if (currentFilter === 'key') return p.has_final_key;
                 if (currentFilter === 'lost_today') return hasLostToday(p);
                 if (currentFilter === 'not_played') return hasNotPlayedToday(p);
+                if (currentFilter === 'shared') return isShared(p);
                 return true;
             });
 
@@ -242,22 +263,31 @@
                 else if (hasLostToday(p)) badge = '<span class="badge b-lost">❌ باخته امروز</span>';
                 else if (hasNotPlayedToday(p)) badge = '<span class="badge b-wait">⏳ امروز بازی نکرده</span>';
 
+                const sameFp = p.fingerprint && fpCounts[p.fingerprint] > 1;
+                const sameIp = p.ip_address && ipCounts[p.ip_address] > 1;
+                let warnBadge = '';
+                if (sameFp && sameIp) warnBadge = `<span class="badge b-lost">🚨 IP و اثرانگشت مشترک</span>`;
+                else if (sameFp) warnBadge = `<span class="badge b-warn">⚠️ اثرانگشت مشترک (${fpCounts[p.fingerprint]})</span>`;
+                else if (sameIp) warnBadge = `<span class="badge b-warn">🌐 IP مشترک (${ipCounts[p.ip_address]})</span>`;
+
                 return `
-                    <div class="player-row">
+                    <div class="player-row ${(sameFp || sameIp) ? 'row-warn' : ''}">
                         <div class="p-top">
                             <div>
-                                <div class="p-name">${p.username} <span style="color:var(--teal);font-size:0.85rem;">(#${String(p.player_number).padStart(3,'0')})</span></div>
+                                <div class="p-name">${esc(p.username)} <span style="color:var(--teal);font-size:0.85rem;">(#${String(p.player_number).padStart(3,'0')})</span></div>
                                 <small style="color:var(--muted);">ثبت‌نام: ${fmtDate(p.created_at)}</small>
                             </div>
-                            <div style="display:flex;align-items:center;gap:8px;">
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+                                ${warnBadge}
                                 ${badge}
-                                <button class="btn btn-sm" onclick="delPlayer('${p.id}','${p.username}')">🗑️</button>
+                                <button class="btn btn-sm del-btn" data-id="${esc(p.id)}" data-name="${esc(p.username)}">🗑️</button>
                             </div>
                         </div>
 
                         <div class="fp-box">
-                            <span>🖥️ مرورگر: <strong>${p.browser_info || 'ثبت نشده'}</strong></span>
-                            <span>Fingerprint: <span class="fp-code">${p.fingerprint}</span></span>
+                            <span>🖥️ مرورگر: <strong>${esc(p.browser_info || 'ثبت نشده')}</strong></span>
+                            <span>🌐 IP: <span class="ip-code">${esc(p.ip_address || 'ثبت نشده')}</span></span>
+                            <span>Fingerprint: <span class="fp-code">${esc(p.fingerprint)}</span></span>
                         </div>
 
                         <div class="days-row">
@@ -269,6 +299,10 @@
                     </div>
                 `;
             }).join('');
+
+            listEl.querySelectorAll('.del-btn').forEach(btn => {
+                btn.onclick = () => delPlayer(btn.dataset.id, btn.dataset.name);
+            });
         }
 
         window.delPlayer = async (id, name) => {
@@ -278,9 +312,11 @@
         };
 
         window.exportCSV = () => {
-            let csv = '\uFEFFنام,شماره,کلید فینال,قهرمان,روز۱,روز۲,روز۳,فینال,مرورگر,Fingerprint,تاریخ\n';
+            let csv = '\uFEFFنام,شماره,کلید فینال,قهرمان,روز۱,روز۲,روز۳,فینال,مرورگر,IP,Fingerprint,تاریخ\n';
             allPlayers.forEach(p => {
-                csv += `"${p.username}",${p.player_number},${p.has_final_key?'بله':'خیر'},${p.won_final?'بله':'خیر'},${p.day1_status},${p.day2_status},${p.day3_status},${p.day4_status},"${p.browser_info||''}","${p.fingerprint}","${fmtDate(p.created_at)}"\n`;
+                const u = String(p.username || '').replace(/"/g, '""');
+                const br = String(p.browser_info || '').replace(/"/g, '""');
+                csv += `"${u}",${p.player_number},${p.has_final_key?'بله':'خیر'},${p.won_final?'بله':'خیر'},${p.day1_status},${p.day2_status},${p.day3_status},${p.day4_status},"${br}","${p.ip_address||''}","${p.fingerprint}","${fmtDate(p.created_at)}"\n`;
             });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
