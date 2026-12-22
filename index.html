@@ -6,27 +6,13 @@
     <title>پنل مدیریت | SQUID YALDA</title>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
     <style>
-        :root {
-            --bg: #07050a; --card: #130b16; --border: rgba(237, 27, 118, 0.3);
-            --pink: #ed1b76; --teal: #00a896; --gold: #f5b942; --muted: #b89ea9;
-        }
+        :root { --bg: #07050a; --card: #130b16; --border: rgba(237, 27, 118, 0.3); --pink: #ed1b76; --teal: #00a896; --gold: #f5b942; --muted: #b89ea9; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            background: var(--bg); color: #fff5f8;
-            font-family: 'Vazirmatn', system-ui, Tahoma, sans-serif;
-            min-height: 100vh; padding: 18px;
-        }
-        #login-gate {
-            max-width: 380px; margin: 12vh auto; background: var(--card);
-            border: 1px solid var(--border); border-radius: 22px; padding: 28px 22px; text-align: center;
-        }
+        body { background: var(--bg); color: #fff5f8; font-family: 'Vazirmatn', system-ui, Tahoma, sans-serif; min-height: 100vh; padding: 18px; }
+        #login-gate { max-width: 380px; margin: 12vh auto; background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 28px 22px; text-align: center; }
         #login-gate h1 { color: var(--gold); font-size: 1.4rem; margin-bottom: 6px; }
         #login-gate p { color: var(--muted); font-size: 0.85rem; margin-bottom: 18px; }
-        input {
-            width: 100%; padding: 12px 14px; border-radius: 12px;
-            background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.16);
-            color: #fff; font-family: inherit; font-size: 0.95rem; outline: none;
-        }
+        input { width: 100%; padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.16); color: #fff; font-family: inherit; font-size: 0.95rem; outline: none; }
         input:focus { border-color: var(--pink); }
         .btn { padding: 11px 18px; border-radius: 12px; border: none; font-family: inherit; font-weight: bold; cursor: pointer; font-size: 0.9rem; }
         .btn-pink { background: var(--pink); color: #fff; width: 100%; margin-top: 12px; }
@@ -34,11 +20,11 @@
         .btn-teal { background: rgba(0,168,150,0.22); border: 1px solid var(--teal); color: #9cf5eb; }
 
         #dashboard { display: none; max-width: 1000px; margin: 0 auto; }
-        .dash-header {
-            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-            background: var(--card); border: 1px solid var(--border); padding: 16px 20px; border-radius: 18px; margin-bottom: 16px;
-        }
+        .dash-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--border); padding: 16px 20px; border-radius: 18px; margin-bottom: 14px; }
         .dash-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .codes-banner { background: rgba(245,185,66,0.1); border: 1px solid rgba(245,185,66,0.45); border-radius: 16px; padding: 12px 16px; margin-bottom: 16px; font-size: 0.85rem; color: #ffe8a3; line-height: 1.8; }
+        .code-tag { display: inline-block; background: #000; color: var(--gold); font-family: monospace; padding: 2px 8px; border-radius: 8px; margin: 0 4px; direction: ltr; }
+
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
         .stat-card { background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 14px 16px; }
         .stat-card small { display: block; color: var(--muted); font-size: 0.78rem; margin-bottom: 4px; }
@@ -47,36 +33,25 @@
         .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
         .toolbar input { flex: 1; min-width: 200px; }
         .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-        .pill {
-            padding: 7px 12px; border-radius: 20px; font-size: 0.8rem; cursor: pointer;
-            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #ddd; font-family: inherit;
-        }
+        .pill { padding: 7px 12px; border-radius: 20px; font-size: 0.8rem; cursor: pointer; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #ddd; font-family: inherit; }
         .pill.active { background: var(--pink); border-color: var(--pink); color: #fff; font-weight: bold; }
 
         .players-list { display: flex; flex-direction: column; gap: 12px; }
         .player-row { background: var(--card); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 16px; }
-        .player-row.row-warn { border-color: rgba(245, 185, 66, 0.55); box-shadow: inset 0 0 18px rgba(245, 185, 66, 0.06); }
+        .player-row.row-warn { border-color: rgba(245, 185, 66, 0.55); }
         .p-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
         .p-name { font-size: 1.05rem; font-weight: bold; }
-        .fp-box {
-            background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 10px; padding: 8px 12px; margin-bottom: 12px;
-            font-size: 0.78rem; color: #d4c5cb; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
-        }
+        .fp-box { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; font-size: 0.78rem; color: #d4c5cb; display: flex; flex-direction: column; gap: 4px; }
+        .fp-row-flex { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
         .fp-code { font-family: monospace; color: #8dece0; direction: ltr; word-break: break-all; }
         .ip-code { font-family: monospace; color: var(--gold); direction: ltr; }
 
         .days-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
         @media (max-width: 600px) { .days-row { grid-template-columns: repeat(2, 1fr); } }
-        .day-pill {
-            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 10px; padding: 8px; text-align: center; font-size: 0.78rem;
-        }
+        .day-pill { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 8px; text-align: center; font-size: 0.78rem; }
         .day-pill strong { display: block; color: var(--muted); font-size: 0.72rem; margin-bottom: 3px; }
-        .st-won { color: #00f59b; font-weight: bold; }
-        .st-lost { color: #ff5c8a; font-weight: bold; }
-        .st-none { color: var(--gold); }
-        .st-started { color: #56cfe1; }
+        .st-won { color: #00f59b; font-weight: bold; } .st-lost { color: #ff5c8a; font-weight: bold; }
+        .st-none { color: var(--gold); } .st-started { color: #56cfe1; }
 
         .badge { padding: 4px 10px; border-radius: 12px; font-size: 0.76rem; font-weight: bold; }
         .b-key { background: rgba(245,185,66,0.18); color: var(--gold); border: 1px solid var(--gold); }
@@ -112,6 +87,8 @@
             </div>
         </div>
 
+        <div class="codes-banner" id="prize-codes-banner">🎁 کدهای مخفی برندگان فینال: در حال دریافت...</div>
+
         <div class="stats-grid">
             <div class="stat-card"><small>کل شرکت‌کنندگان</small><strong id="st-total">0</strong></div>
             <div class="stat-card"><small>برندگان (کلید فینال 🔑)</small><strong id="st-keys" style="color:var(--gold);">0</strong></div>
@@ -123,6 +100,7 @@
             <input type="text" id="search-input" placeholder="🔍 جستجوی نام، شماره، IP، مرورگر یا Fingerprint..." oninput="renderPlayers()">
             <div class="filter-pills">
                 <button class="pill active" onclick="setFilter(this, 'all')">همه</button>
+                <button class="pill" onclick="setFilter(this, 'final_rank')">🏆 رتبه‌بندی فینال</button>
                 <button class="pill" onclick="setFilter(this, 'key')">🔑 برنده (کلید دارند)</button>
                 <button class="pill" onclick="setFilter(this, 'lost_today')">❌ باخته‌های امروز</button>
                 <button class="pill" onclick="setFilter(this, 'not_played')">⏳ امروز بازی نکرده‌اند</button>
@@ -136,51 +114,37 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         // ========= تنظیمات پروژه Supabase خودتان را اینجا بگذارید =========
-        const SUPABASE_URL = 'https://ajyhjrbzualbebxfcxxn.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_M3gNowTEQdWaS6RhBUAGeQ_CtblfqS-';
+        const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+        const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
         // ================================================================
 
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         let allPlayers = [], activeDay = 0, currentFilter = 'all';
 
         function getPass() { return sessionStorage.getItem('sy_admin_pass') || ''; }
-        function esc(str) {
-            return String(str ?? '').replace(/[&<>"']/g, m => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            })[m]);
-        }
+        function esc(str) { return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[m]); }
         function fmtDate(iso) {
             if (!iso) return '—';
-            try {
-                return new Intl.DateTimeFormat('fa-IR', {
-                    timeZone: 'Asia/Tehran', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-                }).format(new Date(iso));
-            } catch(e) { return iso; }
+            try { return new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)); }
+            catch(e) { return iso; }
         }
 
         window.adminLogin = async (e) => {
             e.preventDefault();
             const pass = document.getElementById('admin-pass').value;
-            const btn = document.getElementById('login-btn');
-            const err = document.getElementById('login-err');
+            const btn = document.getElementById('login-btn'), err = document.getElementById('login-err');
             err.textContent = ''; btn.disabled = true; btn.textContent = 'در حال بررسی...';
-
             const { data, error } = await sb.rpc('admin_get_dashboard', { p_password: pass });
             btn.disabled = false; btn.textContent = 'ورود به پنل';
-            if (error || !data || !data.ok) {
-                err.textContent = (data && data.error) ? data.error : 'خطا در اتصال به سرور';
-                return;
-            }
+            if (error || !data || !data.ok) { err.textContent = (data && data.error) ? data.error : 'خطا در اتصال به سرور'; return; }
             sessionStorage.setItem('sy_admin_pass', pass);
             showDashboard(data);
         };
 
         async function loadDashboard() {
-            const pass = getPass();
-            if (!pass) return;
+            const pass = getPass(); if (!pass) return;
             const { data } = await sb.rpc('admin_get_dashboard', { p_password: pass });
-            if (data && data.ok) showDashboard(data);
-            else logoutAdmin();
+            if (data && data.ok) showDashboard(data); else logoutAdmin();
         }
 
         function hasNotPlayedToday(p) {
@@ -188,11 +152,7 @@
             if (activeDay < 4) return !p.has_final_key && p[`day${activeDay}_status`] === 'none';
             return p.has_final_key && p.day4_status === 'none';
         }
-
-        function hasLostToday(p) {
-            if (activeDay <= 0) return false;
-            return p[`day${activeDay}_status`] === 'lost';
-        }
+        function hasLostToday(p) { return activeDay > 0 && p[`day${activeDay}_status`] === 'lost'; }
 
         function showDashboard(data) {
             document.getElementById('login-gate').style.display = 'none';
@@ -203,6 +163,12 @@
             document.getElementById('active-day-label').textContent = activeDay > 0 ? (activeDay === 4 ? 'فینال شب یلدا' : `روز ${activeDay}`) : 'خارج از ساعت بازی';
             document.getElementById('last-sync').textContent = `آخرین بروزرسانی: ${fmtDate(data.server_now)}`;
 
+            if (data.prize_codes && data.prize_codes.length) {
+                const medals = { 1: '🥇 نفر اول', 2: '🥈 نفر دوم', 3: '🥉 نفر سوم' };
+                document.getElementById('prize-codes-banner').innerHTML = `🎁 <strong>کدهای محرمانه برندگان فینال:</strong> ` +
+                    data.prize_codes.map(c => `${medals[c.rank] || 'رتبه ' + c.rank}: <span class="code-tag">${esc(c.code)}</span>`).join(' ');
+            }
+
             document.getElementById('st-total').textContent = allPlayers.length;
             document.getElementById('st-keys').textContent = allPlayers.filter(p => p.has_final_key).length;
             document.getElementById('st-lost-today').textContent = allPlayers.filter(hasLostToday).length;
@@ -212,9 +178,7 @@
 
         window.setFilter = (el, f) => {
             document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
-            el.classList.add('active');
-            currentFilter = f;
-            renderPlayers();
+            el.classList.add('active'); currentFilter = f; renderPlayers();
         };
 
         function stText(st) {
@@ -226,23 +190,21 @@
 
         function renderPlayers() {
             const q = document.getElementById('search-input').value.trim().toLowerCase();
-
-            // شمارش IP و اثرانگشت‌های مشترک برای شناسایی سریع موارد مشکوک
             const fpCounts = {}, ipCounts = {};
             allPlayers.forEach(p => {
                 if (p.fingerprint) fpCounts[p.fingerprint] = (fpCounts[p.fingerprint] || 0) + 1;
                 if (p.ip_address) ipCounts[p.ip_address] = (ipCounts[p.ip_address] || 0) + 1;
             });
-
             const isShared = (p) => (p.fingerprint && fpCounts[p.fingerprint] > 1) || (p.ip_address && ipCounts[p.ip_address] > 1);
 
-            const filtered = allPlayers.filter(p => {
+            let filtered = allPlayers.filter(p => {
                 const match = p.username.toLowerCase().includes(q)
                     || String(p.player_number).includes(q)
                     || (p.ip_address && p.ip_address.toLowerCase().includes(q))
                     || (p.fingerprint && p.fingerprint.toLowerCase().includes(q))
                     || (p.browser_info && p.browser_info.toLowerCase().includes(q));
                 if (!match) return false;
+                if (currentFilter === 'final_rank') return p.has_final_key;
                 if (currentFilter === 'key') return p.has_final_key;
                 if (currentFilter === 'lost_today') return hasLostToday(p);
                 if (currentFilter === 'not_played') return hasNotPlayedToday(p);
@@ -250,15 +212,23 @@
                 return true;
             });
 
-            const listEl = document.getElementById('players-list');
-            if (filtered.length === 0) {
-                listEl.innerHTML = '<div style="text-align:center;color:var(--muted);padding:30px;">موردی یافت نشد.</div>';
-                return;
+            if (currentFilter === 'final_rank') {
+                filtered = [...filtered].sort((a, b) => {
+                    const aPlayed = (a.day4_status === 'won' || a.day4_status === 'lost' || (a.day4_status === 'started' && a.final_played_at));
+                    const bPlayed = (b.day4_status === 'won' || b.day4_status === 'lost' || (b.day4_status === 'started' && b.final_played_at));
+                    if (aPlayed !== bPlayed) return aPlayed ? -1 : 1;
+                    if ((b.final_score || 0) !== (a.final_score || 0)) return (b.final_score || 0) - (a.final_score || 0);
+                    return new Date(a.final_played_at || a.created_at) - new Date(b.final_played_at || b.created_at);
+                });
             }
 
-            listEl.innerHTML = filtered.map(p => {
+            const listEl = document.getElementById('players-list');
+            if (filtered.length === 0) { listEl.innerHTML = '<div style="text-align:center;color:var(--muted);padding:30px;">موردی یافت نشد.</div>'; return; }
+
+            listEl.innerHTML = filtered.map((p, idx) => {
                 let badge = '<span class="badge b-wait">ثبت‌نام شده</span>';
-                if (p.won_final) badge = '<span class="badge b-champ">👑 قهرمان فینال</span>';
+                if (currentFilter === 'final_rank') badge = `<span class="badge b-champ">رتبه #${idx + 1} • ${p.final_score || 0} امتیاز</span>`;
+                else if (p.won_final) badge = `<span class="badge b-champ">👑 فینال: ${p.final_score || 0} امتیاز</span>`;
                 else if (p.has_final_key) badge = '<span class="badge b-key">🔑 دارنده کلید</span>';
                 else if (hasLostToday(p)) badge = '<span class="badge b-lost">❌ باخته امروز</span>';
                 else if (hasNotPlayedToday(p)) badge = '<span class="badge b-wait">⏳ امروز بازی نکرده</span>';
@@ -278,23 +248,24 @@
                                 <small style="color:var(--muted);">ثبت‌نام: ${fmtDate(p.created_at)}</small>
                             </div>
                             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-                                ${warnBadge}
-                                ${badge}
+                                ${warnBadge} ${badge}
                                 <button class="btn btn-sm del-btn" data-id="${esc(p.id)}" data-name="${esc(p.username)}">🗑️</button>
                             </div>
                         </div>
 
                         <div class="fp-box">
-                            <span>🖥️ مرورگر: <strong>${esc(p.browser_info || 'ثبت نشده')}</strong></span>
-                            <span>🌐 IP: <span class="ip-code">${esc(p.ip_address || 'ثبت نشده')}</span></span>
-                            <span>Fingerprint: <span class="fp-code">${esc(p.fingerprint)}</span></span>
+                            <div class="fp-row-flex">
+                                <span>🖥️ مرورگر: <strong>${esc(p.browser_info || 'ثبت نشده')}</strong></span>
+                                <span>🌐 IP: <span class="ip-code">${esc(p.ip_address || 'ثبت نشده')}</span></span>
+                            </div>
+                            <div>Fingerprint: <span class="fp-code">${esc(p.fingerprint)}</span></div>
                         </div>
 
                         <div class="days-row">
                             <div class="day-pill"><strong>روز ۱</strong>${stText(p.day1_status)}</div>
                             <div class="day-pill"><strong>روز ۲</strong>${stText(p.day2_status)}</div>
                             <div class="day-pill"><strong>روز ۳</strong>${stText(p.day3_status)}</div>
-                            <div class="day-pill"><strong>فینال یلدا</strong>${stText(p.day4_status)}</div>
+                            <div class="day-pill"><strong>فینال (${p.final_score || 0})</strong>${stText(p.day4_status)}</div>
                         </div>
                     </div>
                 `;
@@ -312,11 +283,10 @@
         };
 
         window.exportCSV = () => {
-            let csv = '\uFEFFنام,شماره,کلید فینال,قهرمان,روز۱,روز۲,روز۳,فینال,مرورگر,IP,Fingerprint,تاریخ\n';
+            let csv = '\uFEFFنام,شماره,کلید فینال,امتیاز فینال,روز۱,روز۲,روز۳,فینال,مرورگر,IP,Fingerprint,تاریخ\n';
             allPlayers.forEach(p => {
-                const u = String(p.username || '').replace(/"/g, '""');
-                const br = String(p.browser_info || '').replace(/"/g, '""');
-                csv += `"${u}",${p.player_number},${p.has_final_key?'بله':'خیر'},${p.won_final?'بله':'خیر'},${p.day1_status},${p.day2_status},${p.day3_status},${p.day4_status},"${br}","${p.ip_address||''}","${p.fingerprint}","${fmtDate(p.created_at)}"\n`;
+                const u = String(p.username || '').replace(/"/g, '""'), br = String(p.browser_info || '').replace(/"/g, '""');
+                csv += `"${u}",${p.player_number},${p.has_final_key?'بله':'خیر'},${p.final_score || 0},${p.day1_status},${p.day2_status},${p.day3_status},${p.day4_status},"${br}","${p.ip_address||''}","${p.fingerprint}","${fmtDate(p.created_at)}"\n`;
             });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
